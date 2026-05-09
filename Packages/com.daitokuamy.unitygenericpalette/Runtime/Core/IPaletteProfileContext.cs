@@ -38,9 +38,7 @@ namespace UnityGenericPalette {
         /// <param name="paletteAsset">取得できた PaletteAsset</param>
         /// <param name="profileAsset">取得できた ProfileAsset</param>
         /// <returns>取得できた場合は true</returns>
-        bool TryGetCurrentPaletteProfile<TPaletteAsset, TProfileAsset>(
-            out TPaletteAsset paletteAsset,
-            out TProfileAsset profileAsset)
+        bool TryGetCurrentPaletteProfile<TPaletteAsset, TProfileAsset>(out TPaletteAsset paletteAsset, out TProfileAsset profileAsset)
             where TPaletteAsset : PaletteAssetBase
             where TProfileAsset : PaletteProfileAssetBase;
 

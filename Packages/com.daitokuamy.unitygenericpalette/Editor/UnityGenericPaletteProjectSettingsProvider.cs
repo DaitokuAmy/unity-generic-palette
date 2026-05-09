@@ -44,7 +44,7 @@ namespace UnityGenericPalette.Editor {
                 EditorGUILayout.HelpBox("PaletteEditorWindow で既定利用する PaletteAssetStorage を設定できます。", MessageType.Info);
 
                 if (GUILayout.Button("Create Storage")) {
-                    CreatePaletteAssetStorage(projectSettings);
+                    CreatePaletteAssetStorage();
                 }
             }
         }
@@ -52,8 +52,7 @@ namespace UnityGenericPalette.Editor {
         /// <summary>
         /// PaletteAssetStorage を作成して Project Settings へ設定する
         /// </summary>
-        /// <param name="projectSettings">設定対象の Project Settings</param>
-        private static void CreatePaletteAssetStorage(UnityGenericPaletteProjectSettings projectSettings) {
+        private static void CreatePaletteAssetStorage() {
             var assetPath = EditorUtility.SaveFilePanelInProject(
                 "Create PaletteAssetStorage",
                 "PaletteAssetStorage",
@@ -63,10 +62,7 @@ namespace UnityGenericPalette.Editor {
                 return;
             }
 
-            var paletteAssetStorage = ScriptableObject.CreateInstance<PaletteAssetStorage>();
-            AssetDatabase.CreateAsset(paletteAssetStorage, assetPath);
-            AssetDatabase.SaveAssets();
-            projectSettings.SetPaletteAssetStorage(paletteAssetStorage);
+            PaletteAssetEditorUtility.CreatePaletteAssetStorage(assetPath);
         }
     }
 }

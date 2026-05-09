@@ -39,9 +39,7 @@ namespace UnityGenericPalette.Editor {
         }
 
         /// <inheritdoc/>
-        bool IPaletteProfileContext.TryGetCurrentPaletteProfile<TPaletteAsset, TProfileAsset>(
-            out TPaletteAsset paletteAsset,
-            out TProfileAsset profileAsset) {
+        bool IPaletteProfileContext.TryGetCurrentPaletteProfile<TPaletteAsset, TProfileAsset>(out TPaletteAsset paletteAsset, out TProfileAsset profileAsset) {
             return TryGetCurrentPaletteProfile(out paletteAsset, out profileAsset);
         }
 
@@ -206,9 +204,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteAsset">取得できた PaletteAsset</param>
         /// <param name="profileAsset">取得できた ProfileAsset</param>
         /// <returns>取得できた場合は true</returns>
-        private bool TryGetCurrentPaletteProfile<TPaletteAsset, TProfileAsset>(
-            out TPaletteAsset paletteAsset,
-            out TProfileAsset profileAsset)
+        private bool TryGetCurrentPaletteProfile<TPaletteAsset, TProfileAsset>(out TPaletteAsset paletteAsset, out TProfileAsset profileAsset)
             where TPaletteAsset : PaletteAssetBase
             where TProfileAsset : PaletteProfileAssetBase {
             foreach (var currentProfileAssetPair in _currentProfileAssets) {
@@ -302,9 +298,7 @@ namespace UnityGenericPalette.Editor {
         /// <typeparam name="TProfileAsset">取得対象の ProfileAsset 型</typeparam>
         /// <param name="profileAsset">取得できた ProfileAsset</param>
         /// <returns>取得できた場合は true</returns>
-        private bool TryGetDefaultPaletteProfile<TPaletteAsset, TProfileAsset>(
-            out TPaletteAsset paletteAsset,
-            out TProfileAsset profileAsset)
+        private bool TryGetDefaultPaletteProfile<TPaletteAsset, TProfileAsset>(out TPaletteAsset paletteAsset, out TProfileAsset profileAsset)
             where TPaletteAsset : PaletteAssetBase
             where TProfileAsset : PaletteProfileAssetBase {
             var paletteAssetStorage = UnityGenericPaletteProjectSettings.instance.PaletteAssetStorage;

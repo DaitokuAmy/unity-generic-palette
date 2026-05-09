@@ -255,10 +255,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="maxProperty">最大値の property</param>
         /// <param name="widthAdjustmentProperty">WD% の property</param>
         /// <param name="lineAdjustmentProperty">Line の property</param>
-        private static void ClampAutoSizeOptionValues(
-            SerializedProperty minProperty,
-            SerializedProperty maxProperty,
-            SerializedProperty widthAdjustmentProperty,
+        private static void ClampAutoSizeOptionValues(SerializedProperty minProperty, SerializedProperty maxProperty, SerializedProperty widthAdjustmentProperty,
             SerializedProperty lineAdjustmentProperty) {
             var minValue = Mathf.Max(0f, minProperty.floatValue);
             var maxValue = Mathf.Clamp(maxProperty.floatValue, 0f, 32767f);
@@ -274,10 +271,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="position">描画領域</param>
         /// <param name="leftLabel">左側ラベル</param>
         /// <param name="rightLabel">右側ラベル</param>
-        private static void DrawSpacingLabelRow(
-            Rect position,
-            GUIContent leftLabel,
-            GUIContent rightLabel) {
+        private static void DrawSpacingLabelRow(Rect position, GUIContent leftLabel, GUIContent rightLabel) {
             var columnWidth = (position.width - ColumnSpacing) * 0.5f;
             var leftRect = new Rect(position.x, position.y, columnWidth, position.height);
             var rightRect = new Rect(position.x + columnWidth + ColumnSpacing, position.y, columnWidth, position.height);
@@ -292,10 +286,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="position">描画領域</param>
         /// <param name="leftProperty">左側 property</param>
         /// <param name="rightProperty">右側 property</param>
-        private static void DrawSpacingValueRow(
-            Rect position,
-            SerializedProperty leftProperty,
-            SerializedProperty rightProperty) {
+        private static void DrawSpacingValueRow(Rect position, SerializedProperty leftProperty, SerializedProperty rightProperty) {
             var columnWidth = (position.width - ColumnSpacing) * 0.5f;
             var leftRect = new Rect(position.x, position.y, columnWidth, position.height);
             var rightRect = new Rect(position.x + columnWidth + ColumnSpacing, position.y, columnWidth, position.height);

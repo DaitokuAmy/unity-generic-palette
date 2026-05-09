@@ -29,10 +29,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteAsset">同期対象の PaletteAsset</param>
         /// <param name="saveAssets">同期後に保存するか</param>
         /// <param name="logIssues">検出した不整合をログ出力するか</param>
-        internal static void SynchronizePaletteAssetProfileReferences(
-            PaletteAssetBase paletteAsset,
-            bool saveAssets = true,
-            bool logIssues = true) {
+        internal static void SynchronizePaletteAssetProfileReferences(PaletteAssetBase paletteAsset, bool saveAssets = true, bool logIssues = true) {
             if (!TryBuildExpectedProfileReferences(paletteAsset, out var expectedReferences, out var issues)) {
                 return;
             }
@@ -135,10 +132,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="expectedReferences">期待される参照一覧</param>
         /// <param name="issues">検出した不整合一覧</param>
         /// <returns>構築できた場合は true</returns>
-        private static bool TryBuildExpectedProfileReferences(
-            PaletteAssetBase paletteAsset,
-            out List<ProfileReferenceRecord> expectedReferences,
-            out List<string> issues) {
+        private static bool TryBuildExpectedProfileReferences(PaletteAssetBase paletteAsset, out List<ProfileReferenceRecord> expectedReferences, out List<string> issues) {
             expectedReferences = new List<ProfileReferenceRecord>();
             issues = new List<string>();
             if (paletteAsset == null) {
@@ -168,9 +162,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteAsset">対象の PaletteAsset</param>
         /// <param name="issues">検出した不整合一覧</param>
         /// <returns>ProfileId をキーにした辞書</returns>
-        private static Dictionary<string, ProfileReferenceRecord> BuildCurrentProfileReferenceMap(
-            PaletteAssetBase paletteAsset,
-            List<string> issues) {
+        private static Dictionary<string, ProfileReferenceRecord> BuildCurrentProfileReferenceMap(PaletteAssetBase paletteAsset, List<string> issues) {
             var currentReferences = new Dictionary<string, ProfileReferenceRecord>(StringComparer.Ordinal);
             for (var i = 0; i < paletteAsset.ProfileReferences.Count; i++) {
                 var profileReference = paletteAsset.ProfileReferences[i];
@@ -205,10 +197,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="profileAssetType">対応する ProfileAsset 型</param>
         /// <param name="issues">検出した不整合一覧</param>
         /// <returns>ProfileId をキーにした辞書</returns>
-        private static Dictionary<string, ProfileReferenceRecord> BuildDiscoveredProfileReferenceMap(
-            PaletteAssetBase paletteAsset,
-            Type profileAssetType,
-            List<string> issues) {
+        private static Dictionary<string, ProfileReferenceRecord> BuildDiscoveredProfileReferenceMap(PaletteAssetBase paletteAsset, Type profileAssetType, List<string> issues) {
             var discoveredReferences = new Dictionary<string, ProfileReferenceRecord>(StringComparer.Ordinal);
             var profileAssetGuids = AssetDatabase.FindAssets($"t:{profileAssetType.Name}");
             for (var i = 0; i < profileAssetGuids.Length; i++) {
@@ -245,9 +234,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="currentReferences">現在の参照一覧</param>
         /// <param name="expectedReferences">期待される参照一覧</param>
         /// <param name="issues">検出した不整合一覧</param>
-        private static void DetectReferenceDifferences(
-            Dictionary<string, ProfileReferenceRecord> currentReferences,
-            Dictionary<string, ProfileReferenceRecord> expectedReferences,
+        private static void DetectReferenceDifferences(Dictionary<string, ProfileReferenceRecord> currentReferences, Dictionary<string, ProfileReferenceRecord> expectedReferences,
             List<string> issues) {
             foreach (var expectedReference in expectedReferences) {
                 if (!currentReferences.TryGetValue(expectedReference.Key, out var currentReference)) {
@@ -275,10 +262,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteAsset">対象の PaletteAsset</param>
         /// <param name="expectedReferences">期待される参照一覧</param>
         /// <param name="issues">検出した不整合一覧</param>
-        private static void ValidateDefaultProfileReference(
-            PaletteAssetBase paletteAsset,
-            Dictionary<string, ProfileReferenceRecord> expectedReferences,
-            List<string> issues) {
+        private static void ValidateDefaultProfileReference(PaletteAssetBase paletteAsset, Dictionary<string, ProfileReferenceRecord> expectedReferences, List<string> issues) {
             if (paletteAsset == null ||
                 string.IsNullOrEmpty(paletteAsset.DefaultProfileId) ||
                 expectedReferences.ContainsKey(paletteAsset.DefaultProfileId)) {
@@ -295,9 +279,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteAsset">反映対象の PaletteAsset</param>
         /// <param name="expectedReferences">期待される参照一覧</param>
         /// <returns>変更した場合は true</returns>
-        private static bool ApplyProfileReferencesIfNeeded(
-            PaletteAssetBase paletteAsset,
-            List<ProfileReferenceRecord> expectedReferences) {
+        private static bool ApplyProfileReferencesIfNeeded(PaletteAssetBase paletteAsset, List<ProfileReferenceRecord> expectedReferences) {
             if (!HasProfileReferenceDifferences(paletteAsset.ProfileReferences, expectedReferences)) {
                 return false;
             }
@@ -327,9 +309,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="currentReferences">現在のシリアライズ内容</param>
         /// <param name="expectedReferences">期待される参照一覧</param>
         /// <returns>差分がある場合は true</returns>
-        private static bool HasProfileReferenceDifferences(
-            IReadOnlyList<ProfileReferenceInfo> currentReferences,
-            IReadOnlyList<ProfileReferenceRecord> expectedReferences) {
+        private static bool HasProfileReferenceDifferences(IReadOnlyList<ProfileReferenceInfo> currentReferences, IReadOnlyList<ProfileReferenceRecord> expectedReferences) {
             if (currentReferences.Count != expectedReferences.Count) {
                 return true;
             }

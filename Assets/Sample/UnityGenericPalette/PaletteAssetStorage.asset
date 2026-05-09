@@ -30,7 +30,7 @@ MonoBehaviour:
   - _entryId: Negative01
     _displayName: "\u30CD\u30AC\u30C6\u30A3\u30D6\u30AB\u30E9\u30FC"
     _description: 
-  _defaultProfileId: Red
+  _defaultProfileId: Purple
   _profileReferences:
   - _profileId: Green
     _assetGuid: b4fbb08bcb6029840b0a7fddcdc39219

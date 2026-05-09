@@ -52,11 +52,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="optionValues">対応する EntryId 一覧</param>
         /// <param name="currentIndex">現在値に対応する index</param>
         /// <returns>候補化できた場合は true</returns>
-        private static bool TryBuildOptions(
-            SerializedProperty property,
-            out List<GUIContent> optionLabels,
-            out List<string> optionValues,
-            out int currentIndex) {
+        private static bool TryBuildOptions(SerializedProperty property, out List<GUIContent> optionLabels, out List<string> optionValues, out int currentIndex) {
             optionLabels = new List<GUIContent> {
                 NoneOptionLabel,
             };

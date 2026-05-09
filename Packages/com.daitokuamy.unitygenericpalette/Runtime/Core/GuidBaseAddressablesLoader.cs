@@ -20,17 +20,9 @@ namespace UnityGenericPalette {
 
         /// <inheritdoc/>
 #if USE_UNI_TASK
-        public async UniTask<TProfileAsset> LoadAsync<TProfileAsset>(
-            string profileId,
-            string profileGuid,
-            string assetName,
-            CancellationToken cancellationToken)
+        public async UniTask<TProfileAsset> LoadAsync<TProfileAsset>(string profileId, string profileGuid, string assetName, CancellationToken cancellationToken)
 #else
-        public async Task<TProfileAsset> LoadAsync<TProfileAsset>(
-            string profileId,
-            string profileGuid,
-            string assetName,
-            CancellationToken cancellationToken)
+        public async Task<TProfileAsset> LoadAsync<TProfileAsset>(string profileId, string profileGuid, string assetName, CancellationToken cancellationToken)
 #endif
             where TProfileAsset : PaletteProfileAssetBase {
             if (string.IsNullOrEmpty(profileId)) {

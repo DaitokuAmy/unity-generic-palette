@@ -48,44 +48,14 @@ namespace UnityGenericPalette.Editor {
         /// <param name="setAsDefaultProfile">生成後に既定 Profile として登録するか</param>
         /// <returns>生成した ProfileAsset。生成できなかった場合は null</returns>
         private PaletteProfileAssetBase CreateProfileAsset(PaletteAssetBase paletteAsset, string profileId, bool setAsDefaultProfile) {
-            var profileAssetType = GetProfileAssetType(paletteAsset);
-            if (profileAssetType == null) {
-                EditorUtility.DisplayDialog("Palette Editor", $"Profile asset type is not defined on {paletteAsset.GetType().Name}.", "OK");
+            PaletteProfileAssetBase profileAsset;
+            try {
+                profileAsset = PaletteAssetEditorUtility.AddProfileAsset(paletteAsset, profileId, setAsDefaultProfile);
+            }
+            catch (Exception exception) {
+                EditorUtility.DisplayDialog("Palette Editor", exception.Message, "OK");
                 return null;
             }
-
-            var profileFolderPath = EnsureProfileAssetFolderPath();
-            if (string.IsNullOrEmpty(profileFolderPath)) {
-                EditorUtility.DisplayDialog("Palette Editor", "Storage asset must be saved before adding a profile.", "OK");
-                return null;
-            }
-
-            PaletteAssetIdentityEditorUtility.EnsurePaletteAssetGuid(paletteAsset);
-
-            var profileAsset = CreateInstance(profileAssetType) as PaletteProfileAssetBase;
-            if (profileAsset == null) {
-                return null;
-            }
-
-            profileAsset.name = BuildProfileAssetAssetName(profileAssetType, profileId);
-
-            var serializedObject = new SerializedObject(profileAsset);
-            serializedObject.FindProperty("_profileId").stringValue = profileId;
-            serializedObject.FindProperty("_sortOrder").intValue = GetNextProfileSortOrder(paletteAsset);
-            serializedObject.FindProperty("_paletteGuid").stringValue = paletteAsset.PaletteGuid;
-            serializedObject.FindProperty("_paletteLocalFileId").longValue = paletteAsset.PaletteLocalFileId;
-            SynchronizeProfileValuesArray(serializedObject.FindProperty("_values"), paletteAsset.Entries);
-            serializedObject.ApplyModifiedPropertiesWithoutUndo();
-
-            var assetPath = AssetDatabase.GenerateUniqueAssetPath($"{profileFolderPath}/{profileAsset.name}.asset");
-            AssetDatabase.CreateAsset(profileAsset, assetPath);
-            EditorUtility.SetDirty(profileAsset);
-            PaletteProfileReferenceEditorUtility.SynchronizePaletteAssetProfileReferences(paletteAsset, false, false);
-            if (setAsDefaultProfile) {
-                SetDefaultProfileId(paletteAsset, profileId);
-            }
-
-            AssetDatabase.SaveAssets();
 
             _selectedProfileAsset = profileAsset;
             _selectedEntryIndex = -1;
@@ -116,22 +86,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="profileAsset">削除対象</param>
         /// <param name="resetSelection">選択状態をリセットするか</param>
         private void DeleteProfileAsset(PaletteProfileAssetBase profileAsset, bool resetSelection) {
-            PaletteAssetIdentityEditorUtility.TryGetPaletteAsset(profileAsset, out var paletteAsset);
-            ClearDefaultProfileIdIfMatched(paletteAsset, profileAsset.ProfileId);
-            PaletteEditorProfileContext.Instance.ClearCurrentProfileIfMatched(profileAsset);
-
-            var assetPath = AssetDatabase.GetAssetPath(profileAsset);
-            if (!string.IsNullOrEmpty(assetPath)) {
-                AssetDatabase.DeleteAsset(assetPath);
-            }
-            else {
-                DestroyImmediate(profileAsset, true);
-            }
-
-            if (paletteAsset != null) {
-                PaletteProfileReferenceEditorUtility.SynchronizePaletteAssetProfileReferences(paletteAsset, false, false);
-            }
-            AssetDatabase.SaveAssets();
+            PaletteAssetEditorUtility.DeleteProfileAsset(profileAsset);
 
             if (!resetSelection) {
                 return;
@@ -342,8 +297,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="profileId">ProfileId</param>
         /// <returns>アセット名</returns>
         private string BuildProfileAssetAssetName(Type profileAssetType, string profileId) {
-            var safeProfileId = SanitizeAssetFileName(profileId);
-            return $"{profileAssetType.Name}_{safeProfileId}";
+            return PaletteAssetEditorUtility.BuildProfileAssetAssetName(profileAssetType, profileId);
         }
 
         /// <summary>
@@ -405,21 +359,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteAsset">設定対象の PaletteAsset</param>
         /// <param name="defaultProfileId">設定する ProfileId</param>
         private void SetDefaultProfileId(PaletteAssetBase paletteAsset, string defaultProfileId) {
-            if (paletteAsset == null) {
-                return;
-            }
-
-            var serializedObject = new SerializedObject(paletteAsset);
-            var defaultProfileIdProperty = serializedObject.FindProperty("_defaultProfileId");
-            if (defaultProfileIdProperty == null) {
-                return;
-            }
-
-            serializedObject.Update();
-            defaultProfileIdProperty.stringValue = defaultProfileId ?? string.Empty;
-            serializedObject.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(paletteAsset);
-            AssetDatabase.SaveAssets();
+            PaletteAssetEditorUtility.SetDefaultProfileId(paletteAsset, defaultProfileId);
         }
 
         /// <summary>

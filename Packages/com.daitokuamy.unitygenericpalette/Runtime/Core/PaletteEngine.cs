@@ -57,6 +57,21 @@ namespace UnityGenericPalette {
         }
 
         /// <summary>
+        /// 指定した EntryId に対応する現在の値を取得する
+        /// </summary>
+        /// <typeparam name="TPaletteAsset">取得対象の PaletteAsset 型</typeparam>
+        /// <typeparam name="TProfileAsset">取得対象の ProfileAsset 型</typeparam>
+        /// <typeparam name="TValue">取得対象の値型</typeparam>
+        /// <param name="entryId">取得対象の EntryId</param>
+        /// <param name="value">取得できた値</param>
+        /// <returns>取得できた場合は true</returns>
+        public static bool TryGetCurrentValue<TPaletteAsset, TProfileAsset, TValue>(string entryId, out TValue value)
+            where TPaletteAsset : PaletteAssetBase
+            where TProfileAsset : PaletteProfileAssetBase<TPaletteAsset, TValue> {
+            return GetRequiredRuntimeInstance().TryGetCurrentValue<TPaletteAsset, TProfileAsset, TValue>(entryId, out value);
+        }
+
+        /// <summary>
         /// PaletteAsset に設定された既定 Profile を初期化する
         /// </summary>
         /// <param name="cancellationToken">キャンセル制御に使うトークン</param>
@@ -115,9 +130,7 @@ namespace UnityGenericPalette {
         }
 
         /// <inheritdoc/>
-        bool IPaletteProfileContext.TryGetCurrentPaletteProfile<TPaletteAsset, TProfileAsset>(
-            out TPaletteAsset paletteAsset,
-            out TProfileAsset profileAsset) {
+        bool IPaletteProfileContext.TryGetCurrentPaletteProfile<TPaletteAsset, TProfileAsset>(out TPaletteAsset paletteAsset, out TProfileAsset profileAsset) {
             return TryGetCurrentPaletteProfile(out paletteAsset, out profileAsset);
         }
 
@@ -196,9 +209,7 @@ namespace UnityGenericPalette {
         /// <param name="paletteAsset">取得できた PaletteAsset</param>
         /// <param name="profileAsset">取得できた ProfileAsset</param>
         /// <returns>取得できた場合は true</returns>
-        private bool TryGetCurrentPaletteProfile<TPaletteAsset, TProfileAsset>(
-            out TPaletteAsset paletteAsset,
-            out TProfileAsset profileAsset)
+        private bool TryGetCurrentPaletteProfile<TPaletteAsset, TProfileAsset>(out TPaletteAsset paletteAsset, out TProfileAsset profileAsset)
             where TPaletteAsset : PaletteAssetBase
             where TProfileAsset : PaletteProfileAssetBase {
             foreach (var loadedProfileAssetPair in _loadedProfileAssets) {
@@ -661,9 +672,7 @@ namespace UnityGenericPalette {
         /// <param name="nextPaletteAsset">追加で見つかった候補</param>
         /// <returns>検証後の候補</returns>
         /// <exception cref="InvalidOperationException">複数候補が見つかった場合</exception>
-        private PaletteAssetBase EnsureSinglePaletteAssetMatch<TProfileAsset>(
-            PaletteAssetBase currentPaletteAsset,
-            PaletteAssetBase nextPaletteAsset)
+        private PaletteAssetBase EnsureSinglePaletteAssetMatch<TProfileAsset>(PaletteAssetBase currentPaletteAsset, PaletteAssetBase nextPaletteAsset)
             where TProfileAsset : PaletteProfileAssetBase {
             if (nextPaletteAsset == null) {
                 return currentPaletteAsset;

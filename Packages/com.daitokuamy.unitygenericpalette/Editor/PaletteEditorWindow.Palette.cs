@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEditor.SceneManagement;
@@ -395,50 +394,30 @@ namespace UnityGenericPalette.Editor {
         /// </summary>
         /// <param name="paletteAssetType">生成する型</param>
         private void CreatePaletteAsset(Type paletteAssetType) {
-            if (_paletteAssetStorage == null || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(_paletteAssetStorage))) {
-                EditorUtility.DisplayDialog("Palette Editor", "Storage asset must be saved before adding a palette.", "OK");
+            PaletteAssetBase paletteAsset;
+            try {
+                paletteAsset = PaletteAssetEditorUtility.AddPaletteAsset(_paletteAssetStorage, paletteAssetType);
+            }
+            catch (Exception exception) {
+                EditorUtility.DisplayDialog("Palette Editor", exception.Message, "OK");
                 return;
             }
-
-            var paletteAsset = CreateInstance(paletteAssetType) as PaletteAssetBase;
-            if (paletteAsset == null) {
-                return;
-            }
-
-            paletteAsset.name = paletteAssetType.Name;
-            AssetDatabase.AddObjectToAsset(paletteAsset, _paletteAssetStorage);
-            AddPaletteReference(paletteAsset);
-            EditorUtility.SetDirty(paletteAsset);
-            EditorUtility.SetDirty(_paletteAssetStorage);
-            AssetDatabase.SaveAssets();
-            PaletteAssetIdentityEditorUtility.EnsurePaletteAssetGuid(paletteAsset);
-            AssetDatabase.SaveAssets();
 
             _selectedPaletteAsset = paletteAsset;
             _selectedEntryIndex = -1;
             InvalidatePaletteEntryList();
             InvalidateProfileAssetList();
-            _selectedProfileAsset = CreateProfileAsset(paletteAsset, "Default", true);
+            _selectedProfileAsset = null;
+            var profileAssets = GetProfileAssets(paletteAsset);
+            for (var i = 0; i < profileAssets.Count; i++) {
+                if (profileAssets[i].ProfileId != paletteAsset.DefaultProfileId) {
+                    continue;
+                }
+
+                _selectedProfileAsset = profileAssets[i];
+                break;
+            }
             RebuildWindow();
-        }
-
-        /// <summary>
-        /// Storage に PaletteAsset 参照を追加する
-        /// </summary>
-        /// <param name="paletteAsset">追加対象の PaletteAsset</param>
-        private void AddPaletteReference(PaletteAssetBase paletteAsset) {
-            if (_paletteAssetStorage == null || paletteAsset == null) {
-                return;
-            }
-
-            var paletteAssets = GetPaletteAssetList(_paletteAssetStorage);
-            if (paletteAssets == null || paletteAssets.Contains(paletteAsset)) {
-                return;
-            }
-
-            Undo.RecordObject(_paletteAssetStorage, "Add Palette");
-            paletteAssets.Add(paletteAsset);
-            EditorUtility.SetDirty(_paletteAssetStorage);
         }
 
         /// <summary>
@@ -466,14 +445,7 @@ namespace UnityGenericPalette.Editor {
                 return;
             }
 
-            var profileAssets = GetProfileAssets(paletteAsset);
-            for (var i = 0; i < profileAssets.Count; i++) {
-                DeleteProfileAsset(profileAssets[i], false);
-            }
-
-            RemovePaletteReference(paletteAsset);
-            EditorUtility.SetDirty(_paletteAssetStorage);
-            Undo.DestroyObjectImmediate(paletteAsset);
+            PaletteAssetEditorUtility.DeletePaletteAsset(_paletteAssetStorage, paletteAsset);
 
             _selectedPaletteAsset = null;
             _selectedProfileAsset = null;
@@ -484,39 +456,6 @@ namespace UnityGenericPalette.Editor {
         }
 
         /// <summary>
-        /// Storage から PaletteAsset 参照を削除する
-        /// </summary>
-        /// <param name="paletteAsset">削除対象の PaletteAsset</param>
-        private void RemovePaletteReference(PaletteAssetBase paletteAsset) {
-            if (_paletteAssetStorage == null || paletteAsset == null) {
-                return;
-            }
-
-            var paletteAssets = GetPaletteAssetList(_paletteAssetStorage);
-            if (paletteAssets == null) {
-                return;
-            }
-
-            Undo.RecordObject(_paletteAssetStorage, "Remove Palette");
-            paletteAssets.Remove(paletteAsset);
-        }
-
-        /// <summary>
-        /// PaletteAssetStorage が保持する PaletteAsset 一覧を取得する
-        /// </summary>
-        /// <param name="paletteAssetStorage">参照対象の Storage</param>
-        /// <returns>PaletteAsset 一覧</returns>
-        private List<PaletteAssetBase> GetPaletteAssetList(PaletteAssetStorage paletteAssetStorage) {
-            if (paletteAssetStorage == null) {
-                return null;
-            }
-
-            const BindingFlags bindingFlags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var paletteAssetsField = typeof(PaletteAssetStorage).GetField("_paletteAssets", bindingFlags);
-            return paletteAssetsField?.GetValue(paletteAssetStorage) as List<PaletteAssetBase>;
-        }
-
-        /// <summary>
         /// Entry を追加する
         /// </summary>
         private void AddEntryToSelectedPalette() {
@@ -524,22 +463,10 @@ namespace UnityGenericPalette.Editor {
                 return;
             }
 
-            var serializedObject = new SerializedObject(_selectedPaletteAsset);
-            var entriesProperty = serializedObject.FindProperty("_entries");
-            var insertIndex = entriesProperty.arraySize;
-            entriesProperty.InsertArrayElementAtIndex(insertIndex);
-
-            var entryProperty = entriesProperty.GetArrayElementAtIndex(insertIndex);
-            entryProperty.FindPropertyRelative("_entryId").stringValue = GenerateUniqueEntryId(_selectedPaletteAsset);
-            entryProperty.FindPropertyRelative("_displayName").stringValue = $"Entry {insertIndex + 1}";
-            entryProperty.FindPropertyRelative("_description").stringValue = string.Empty;
-
-            serializedObject.ApplyModifiedPropertiesWithoutUndo();
-            _selectedPaletteAsset.InvalidateEntryIndexCache();
-            EditorUtility.SetDirty(_selectedPaletteAsset);
-            SynchronizeProfileValues(_selectedPaletteAsset);
-
-            _selectedEntryIndex = insertIndex;
+            PaletteAssetEditorUtility.AddEntry(
+                _selectedPaletteAsset,
+                GenerateUniqueEntryId(_selectedPaletteAsset));
+            _selectedEntryIndex = _selectedPaletteAsset.Entries.Count - 1;
             InvalidatePaletteEntryList();
             RebuildWindow();
         }
@@ -552,21 +479,11 @@ namespace UnityGenericPalette.Editor {
                 return;
             }
 
-            var serializedObject = new SerializedObject(_selectedPaletteAsset);
-            var entriesProperty = serializedObject.FindProperty("_entries");
-            if (!IsValidArrayIndex(entriesProperty, _selectedEntryIndex)) {
-                return;
+            if (PaletteAssetEditorUtility.DeleteEntryAt(_selectedPaletteAsset, _selectedEntryIndex)) {
+                _selectedEntryIndex = -1;
+                InvalidatePaletteEntryList();
+                RebuildWindow();
             }
-
-            entriesProperty.DeleteArrayElementAtIndex(_selectedEntryIndex);
-            serializedObject.ApplyModifiedPropertiesWithoutUndo();
-            _selectedPaletteAsset.InvalidateEntryIndexCache();
-            EditorUtility.SetDirty(_selectedPaletteAsset);
-            SynchronizeProfileValues(_selectedPaletteAsset);
-
-            _selectedEntryIndex = -1;
-            InvalidatePaletteEntryList();
-            RebuildWindow();
         }
 
         /// <summary>
@@ -574,14 +491,7 @@ namespace UnityGenericPalette.Editor {
         /// </summary>
         /// <param name="paletteAsset">同期対象の PaletteAsset</param>
         private void SynchronizeProfileValues(PaletteAssetBase paletteAsset) {
-            var profileAssets = GetProfileAssets(paletteAsset);
-            for (var i = 0; i < profileAssets.Count; i++) {
-                var serializedObject = new SerializedObject(profileAssets[i]);
-                SynchronizeProfileValuesArray(serializedObject.FindProperty("_values"), paletteAsset.Entries);
-                serializedObject.ApplyModifiedPropertiesWithoutUndo();
-                profileAssets[i].InvalidateCache();
-                EditorUtility.SetDirty(profileAssets[i]);
-            }
+            PaletteAssetEditorUtility.SynchronizeProfileValues(paletteAsset);
         }
 
         /// <summary>
@@ -589,126 +499,7 @@ namespace UnityGenericPalette.Editor {
         /// </summary>
         /// <param name="paletteAsset">確認対象の PaletteAsset</param>
         private void EnsureProfileValuesSynchronized(PaletteAssetBase paletteAsset) {
-            if (paletteAsset == null) {
-                return;
-            }
-
-            var profileAssets = GetProfileAssets(paletteAsset);
-            for (var i = 0; i < profileAssets.Count; i++) {
-                var serializedObject = new SerializedObject(profileAssets[i]);
-                var valuesProperty = serializedObject.FindProperty("_values");
-                if (IsProfileValuesArraySynchronized(valuesProperty, paletteAsset.Entries)) {
-                    continue;
-                }
-
-                SynchronizeProfileValues(paletteAsset);
-                return;
-            }
-        }
-
-        /// <summary>
-        /// ProfileValue 配列を Entry 一覧へ同期する
-        /// </summary>
-        /// <param name="valuesProperty">同期対象の配列</param>
-        /// <param name="entries">同期元 Entry 一覧</param>
-        private void SynchronizeProfileValuesArray(SerializedProperty valuesProperty, IReadOnlyList<PaletteEntry> entries) {
-            while (valuesProperty.arraySize < entries.Count) {
-                var insertIndex = valuesProperty.arraySize;
-                valuesProperty.InsertArrayElementAtIndex(insertIndex);
-                ResetProfileValue(valuesProperty.GetArrayElementAtIndex(insertIndex));
-            }
-
-            while (valuesProperty.arraySize > entries.Count) {
-                valuesProperty.DeleteArrayElementAtIndex(valuesProperty.arraySize - 1);
-            }
-        }
-
-        /// <summary>
-        /// ProfileValue 配列が Entry 一覧と一致しているか判定する
-        /// </summary>
-        /// <param name="valuesProperty">判定対象の配列</param>
-        /// <param name="entries">比較元 Entry 一覧</param>
-        /// <returns>一致している場合は true</returns>
-        private bool IsProfileValuesArraySynchronized(SerializedProperty valuesProperty, IReadOnlyList<PaletteEntry> entries) {
-            return valuesProperty != null && entries != null && valuesProperty.arraySize == entries.Count;
-        }
-
-        /// <summary>
-        /// Palette Entry の並び替えに合わせて ProfileValue 配列も並び替える
-        /// </summary>
-        /// <param name="paletteAsset">対象の PaletteAsset</param>
-        /// <param name="previousEntryIds">並び替え前の EntryId 一覧</param>
-        /// <param name="nextEntryIds">並び替え後の EntryId 一覧</param>
-        private void ReorderProfileValues(PaletteAssetBase paletteAsset, IReadOnlyList<string> previousEntryIds, IReadOnlyList<string> nextEntryIds) {
-            if (paletteAsset == null ||
-                previousEntryIds == null ||
-                nextEntryIds == null ||
-                previousEntryIds.Count != nextEntryIds.Count) {
-                SynchronizeProfileValues(paletteAsset);
-                return;
-            }
-
-            var previousIndexByEntryId = new Dictionary<string, int>(previousEntryIds.Count);
-            for (var i = 0; i < previousEntryIds.Count; i++) {
-                if (string.IsNullOrEmpty(previousEntryIds[i]) || previousIndexByEntryId.ContainsKey(previousEntryIds[i])) {
-                    SynchronizeProfileValues(paletteAsset);
-                    return;
-                }
-
-                previousIndexByEntryId.Add(previousEntryIds[i], i);
-            }
-
-            var reorderedIndices = new int[nextEntryIds.Count];
-            for (var i = 0; i < nextEntryIds.Count; i++) {
-                if (!previousIndexByEntryId.TryGetValue(nextEntryIds[i], out reorderedIndices[i])) {
-                    SynchronizeProfileValues(paletteAsset);
-                    return;
-                }
-            }
-
-            var profileAssets = GetProfileAssets(paletteAsset);
-            for (var i = 0; i < profileAssets.Count; i++) {
-                var serializedObject = new SerializedObject(profileAssets[i]);
-                var valuesProperty = serializedObject.FindProperty("_values");
-                if (!IsValidArrayIndex(valuesProperty, previousEntryIds.Count - 1)) {
-                    SynchronizeProfileValues(paletteAsset);
-                    return;
-                }
-
-                ReorderProfileValuesArray(valuesProperty, reorderedIndices);
-                serializedObject.ApplyModifiedPropertiesWithoutUndo();
-                profileAssets[i].InvalidateCache();
-                EditorUtility.SetDirty(profileAssets[i]);
-            }
-        }
-
-        /// <summary>
-        /// ProfileValue 配列を指定した index 順へ並び替える
-        /// </summary>
-        /// <param name="valuesProperty">並び替え対象の配列</param>
-        /// <param name="sourceIndicesByDestinationIndex">各 destination index に対応する source index</param>
-        private void ReorderProfileValuesArray(SerializedProperty valuesProperty, IReadOnlyList<int> sourceIndicesByDestinationIndex) {
-            var originalSize = valuesProperty.arraySize;
-            for (var i = 0; i < originalSize; i++) {
-                valuesProperty.InsertArrayElementAtIndex(valuesProperty.arraySize);
-            }
-
-            var backupStartIndex = originalSize;
-            for (var i = 0; i < originalSize; i++) {
-                var sourceProperty = valuesProperty.GetArrayElementAtIndex(i);
-                var backupProperty = valuesProperty.GetArrayElementAtIndex(backupStartIndex + i);
-                CopySerializedPropertyValue(sourceProperty, backupProperty);
-            }
-
-            for (var i = 0; i < sourceIndicesByDestinationIndex.Count; i++) {
-                var sourceProperty = valuesProperty.GetArrayElementAtIndex(backupStartIndex + sourceIndicesByDestinationIndex[i]);
-                var destinationProperty = valuesProperty.GetArrayElementAtIndex(i);
-                CopySerializedPropertyValue(sourceProperty, destinationProperty);
-            }
-
-            while (valuesProperty.arraySize > originalSize) {
-                valuesProperty.DeleteArrayElementAtIndex(valuesProperty.arraySize - 1);
-            }
+            PaletteAssetEditorUtility.EnsureProfileValuesSynchronized(paletteAsset);
         }
 
         /// <summary>
@@ -747,133 +538,6 @@ namespace UnityGenericPalette.Editor {
             }
 
             return entryIds;
-        }
-
-        /// <summary>
-        /// ProfileValue 要素を既定値へ初期化する
-        /// </summary>
-        /// <param name="valueProperty">初期化対象の要素</param>
-        private void ResetProfileValue(SerializedProperty valueProperty) {
-            ResetSerializedPropertyValue(valueProperty);
-        }
-
-        /// <summary>
-        /// SerializedProperty を既定値へ初期化する
-        /// </summary>
-        /// <param name="property">初期化対象</param>
-        private void ResetSerializedPropertyValue(SerializedProperty property) {
-            if (property == null) {
-                return;
-            }
-
-            if (property.isArray && property.propertyType != SerializedPropertyType.String) {
-                property.arraySize = 0;
-                return;
-            }
-
-            switch (property.propertyType) {
-                case SerializedPropertyType.Integer:
-                    property.intValue = 0;
-                    return;
-                case SerializedPropertyType.Boolean:
-                    property.boolValue = false;
-                    return;
-                case SerializedPropertyType.Float:
-                    property.floatValue = 0f;
-                    return;
-                case SerializedPropertyType.String:
-                    property.stringValue = string.Empty;
-                    return;
-                case SerializedPropertyType.Color:
-                    property.colorValue = default;
-                    return;
-                case SerializedPropertyType.ObjectReference:
-                    property.objectReferenceValue = null;
-                    return;
-                case SerializedPropertyType.LayerMask:
-                    property.intValue = 0;
-                    return;
-                case SerializedPropertyType.Enum:
-                    property.enumValueIndex = 0;
-                    return;
-                case SerializedPropertyType.Vector2:
-                    property.vector2Value = default;
-                    return;
-                case SerializedPropertyType.Vector3:
-                    property.vector3Value = default;
-                    return;
-                case SerializedPropertyType.Vector4:
-                    property.vector4Value = default;
-                    return;
-                case SerializedPropertyType.Rect:
-                    property.rectValue = default;
-                    return;
-                case SerializedPropertyType.ArraySize:
-                    property.intValue = 0;
-                    return;
-                case SerializedPropertyType.Character:
-                    property.intValue = 0;
-                    return;
-                case SerializedPropertyType.AnimationCurve:
-                    property.animationCurveValue = new AnimationCurve();
-                    return;
-                case SerializedPropertyType.Bounds:
-                    property.boundsValue = default;
-                    return;
-                case SerializedPropertyType.Quaternion:
-                    property.quaternionValue = default;
-                    return;
-                case SerializedPropertyType.ExposedReference:
-                    property.exposedReferenceValue = null;
-                    return;
-                case SerializedPropertyType.FixedBufferSize:
-                    property.intValue = 0;
-                    return;
-                case SerializedPropertyType.Vector2Int:
-                    property.vector2IntValue = default;
-                    return;
-                case SerializedPropertyType.Vector3Int:
-                    property.vector3IntValue = default;
-                    return;
-                case SerializedPropertyType.RectInt:
-                    property.rectIntValue = default;
-                    return;
-                case SerializedPropertyType.BoundsInt:
-                    property.boundsIntValue = default;
-                    return;
-                case SerializedPropertyType.ManagedReference:
-                    property.managedReferenceValue = null;
-                    return;
-                case SerializedPropertyType.Hash128:
-                    property.hash128Value = default;
-                    return;
-                case SerializedPropertyType.Generic:
-                    ResetGenericPropertyValue(property);
-                    return;
-                default:
-                    return;
-            }
-        }
-
-        /// <summary>
-        /// Generic な SerializedProperty を再帰的に既定値へ初期化する
-        /// </summary>
-        /// <param name="property">初期化対象</param>
-        private void ResetGenericPropertyValue(SerializedProperty property) {
-            var iterator = property.Copy();
-            var endProperty = iterator.GetEndProperty();
-            var enterChildren = true;
-            while (iterator.NextVisible(enterChildren) && !SerializedProperty.EqualContents(iterator, endProperty)) {
-                enterChildren = false;
-
-                var relativePropertyPath = iterator.propertyPath.Substring(property.propertyPath.Length + 1);
-                var childProperty = property.FindPropertyRelative(relativePropertyPath);
-                if (childProperty == null) {
-                    continue;
-                }
-
-                ResetSerializedPropertyValue(childProperty);
-            }
         }
 
         /// <summary>
@@ -1037,10 +701,11 @@ namespace UnityGenericPalette.Editor {
 
             var previousEntryIds = GetPaletteEntryIds(_selectedPaletteAsset.Entries);
             var nextEntryIds = GetPaletteEntryIds(list.serializedProperty);
-            list.serializedProperty.serializedObject.ApplyModifiedPropertiesWithoutUndo();
-            _selectedPaletteAsset.InvalidateEntryIndexCache();
-            EditorUtility.SetDirty(_selectedPaletteAsset);
-            ReorderProfileValues(_selectedPaletteAsset, previousEntryIds, nextEntryIds);
+            PaletteAssetEditorUtility.ApplyEntryReorder(
+                _selectedPaletteAsset,
+                list.serializedProperty.serializedObject,
+                previousEntryIds,
+                nextEntryIds);
             _selectedEntryIndex = list.index;
             Repaint();
         }
@@ -1053,34 +718,9 @@ namespace UnityGenericPalette.Editor {
                 return;
             }
 
-            var serializedObject = new SerializedObject(_selectedPaletteAsset);
-            var entriesProperty = serializedObject.FindProperty("_entries");
             var sourceIndex = _selectedEntryIndex;
-            var insertIndex = sourceIndex + 1;
-            var sourceEntryProperty = entriesProperty.GetArrayElementAtIndex(sourceIndex);
-            var sourceDisplayName = sourceEntryProperty.FindPropertyRelative("_displayName").stringValue;
-            var sourceDescription = sourceEntryProperty.FindPropertyRelative("_description").stringValue;
-            var duplicatedEntryId = GenerateUniqueEntryId(_selectedPaletteAsset);
-
-            entriesProperty.InsertArrayElementAtIndex(insertIndex);
-            var duplicatedEntryProperty = entriesProperty.GetArrayElementAtIndex(insertIndex);
-            duplicatedEntryProperty.FindPropertyRelative("_entryId").stringValue = duplicatedEntryId;
-            duplicatedEntryProperty.FindPropertyRelative("_displayName").stringValue = sourceDisplayName;
-            duplicatedEntryProperty.FindPropertyRelative("_description").stringValue = sourceDescription;
-            serializedObject.ApplyModifiedPropertiesWithoutUndo();
-            _selectedPaletteAsset.InvalidateEntryIndexCache();
-            EditorUtility.SetDirty(_selectedPaletteAsset);
-
-            var profileAssets = GetProfileAssets(_selectedPaletteAsset);
-            for (var i = 0; i < profileAssets.Count; i++) {
-                var profileSerializedObject = new SerializedObject(profileAssets[i]);
-                var valuesProperty = profileSerializedObject.FindProperty("_values");
-                valuesProperty.InsertArrayElementAtIndex(insertIndex);
-                profileSerializedObject.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(profileAssets[i]);
-            }
-
-            _selectedEntryIndex = insertIndex;
+            PaletteAssetEditorUtility.DuplicateEntryAt(_selectedPaletteAsset, sourceIndex);
+            _selectedEntryIndex = sourceIndex + 1;
             InvalidatePaletteEntryList();
             RebuildWindow();
         }
@@ -1231,12 +871,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="currentStage">現在のステージ</param>
         /// <param name="matchedGameObjects">収集先リスト</param>
         /// <param name="matchedInstanceIds">重複除外用の instanceId 集合</param>
-        private void CollectGameObjectsUsingEntry(
-            Type applierType,
-            string entryId,
-            StageHandle currentStage,
-            List<GameObject> matchedGameObjects,
-            HashSet<int> matchedInstanceIds) {
+        private void CollectGameObjectsUsingEntry(Type applierType, string entryId, StageHandle currentStage, List<GameObject> matchedGameObjects, HashSet<int> matchedInstanceIds) {
             var applierObjects = Resources.FindObjectsOfTypeAll(applierType);
             for (var i = 0; i < applierObjects.Length; i++) {
                 if (applierObjects[i] is not Component applierComponent) {

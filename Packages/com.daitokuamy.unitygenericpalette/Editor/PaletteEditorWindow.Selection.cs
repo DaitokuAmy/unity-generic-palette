@@ -50,21 +50,7 @@ namespace UnityGenericPalette.Editor {
         /// </summary>
         /// <returns>PaletteAsset 一覧</returns>
         private List<PaletteAssetBase> GetPaletteAssets() {
-            var paletteAssets = new List<PaletteAssetBase>();
-            if (_paletteAssetStorage == null) {
-                return paletteAssets;
-            }
-
-            for (var i = 0; i < _paletteAssetStorage.PaletteAssets.Count; i++) {
-                var paletteAsset = _paletteAssetStorage.PaletteAssets[i];
-                if (paletteAsset == null) {
-                    continue;
-                }
-
-                paletteAssets.Add(paletteAsset);
-            }
-
-            return paletteAssets;
+            return PaletteAssetEditorUtility.GetPaletteAssets(_paletteAssetStorage);
         }
 
         /// <summary>
@@ -73,36 +59,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteAsset">対象の PaletteAsset</param>
         /// <returns>ProfileAsset 一覧</returns>
         private List<PaletteProfileAssetBase> GetProfileAssets(PaletteAssetBase paletteAsset) {
-            var profileAssets = new List<PaletteProfileAssetBase>();
-            if (paletteAsset == null) {
-                return profileAssets;
-            }
-
-            PaletteAssetIdentityEditorUtility.EnsurePaletteAssetGuid(paletteAsset);
-
-            var profileAssetType = GetProfileAssetType(paletteAsset);
-            if (profileAssetType == null) {
-                return profileAssets;
-            }
-
-            var guids = AssetDatabase.FindAssets($"t:{profileAssetType.Name}");
-            for (var i = 0; i < guids.Length; i++) {
-                var assetPath = AssetDatabase.GUIDToAssetPath(guids[i]);
-                var profileAsset = AssetDatabase.LoadAssetAtPath(assetPath, profileAssetType) as PaletteProfileAssetBase;
-                if (profileAsset == null) {
-                    continue;
-                }
-
-                PaletteAssetIdentityEditorUtility.SynchronizeProfileAssetPaletteGuid(profileAsset);
-                if (!PaletteAssetIdentityEditorUtility.IsAssignedToPalette(profileAsset, paletteAsset)) {
-                    continue;
-                }
-
-                profileAssets.Add(profileAsset);
-            }
-
-            profileAssets.Sort(CompareProfileAsset);
-            return profileAssets;
+            return PaletteAssetEditorUtility.GetProfileAssets(paletteAsset);
         }
 
         /// <summary>
@@ -111,12 +68,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteAsset">対象の PaletteAsset</param>
         /// <returns>対応する ProfileAsset 型</returns>
         private Type GetProfileAssetType(PaletteAssetBase paletteAsset) {
-            if (paletteAsset == null) {
-                return null;
-            }
-
-            var attribute = Attribute.GetCustomAttribute(paletteAsset.GetType(), typeof(PaletteProfileAssetAttribute)) as PaletteProfileAssetAttribute;
-            return attribute?.ProfileAssetType;
+            return PaletteAssetEditorUtility.GetProfileAssetType(paletteAsset);
         }
 
         /// <summary>
@@ -192,20 +144,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteAsset">対象の PaletteAsset</param>
         /// <returns>未使用の EntryId</returns>
         private string GenerateUniqueEntryId(PaletteAssetBase paletteAsset) {
-            var entryIds = new HashSet<string>();
-            for (var i = 0; i < paletteAsset.Entries.Count; i++) {
-                entryIds.Add(paletteAsset.Entries[i].EntryId);
-            }
-
-            var index = 1;
-            while (true) {
-                var entryId = $"entry{index}";
-                if (!entryIds.Contains(entryId)) {
-                    return entryId;
-                }
-
-                index++;
-            }
+            return PaletteAssetEditorUtility.GenerateUniqueEntryId(paletteAsset);
         }
 
         /// <summary>
@@ -214,21 +153,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteAsset">対象の PaletteAsset</param>
         /// <returns>未使用の ProfileId</returns>
         private string GenerateUniqueProfileId(PaletteAssetBase paletteAsset) {
-            var profileAssets = GetProfileAssets(paletteAsset);
-            var profileIds = new HashSet<string>();
-            for (var i = 0; i < profileAssets.Count; i++) {
-                profileIds.Add(profileAssets[i].ProfileId);
-            }
-
-            var index = 1;
-            while (true) {
-                var profileId = $"profile{index}";
-                if (!profileIds.Contains(profileId)) {
-                    return profileId;
-                }
-
-                index++;
-            }
+            return PaletteAssetEditorUtility.GenerateUniqueProfileId(paletteAsset);
         }
 
         /// <summary>
@@ -307,11 +232,7 @@ namespace UnityGenericPalette.Editor {
                 return;
             }
 
-            var paletteAssetStorage = ScriptableObject.CreateInstance<PaletteAssetStorage>();
-            AssetDatabase.CreateAsset(paletteAssetStorage, assetPath);
-            AssetDatabase.SaveAssets();
-
-            UnityGenericPaletteProjectSettings.instance.SetPaletteAssetStorage(paletteAssetStorage);
+            var paletteAssetStorage = PaletteAssetEditorUtility.CreatePaletteAssetStorage(assetPath);
             _paletteAssetStorage = paletteAssetStorage;
             _selectedPaletteAsset = null;
             _selectedProfileAsset = null;

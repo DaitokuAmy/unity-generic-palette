@@ -1,6 +1,5 @@
 using System;
 using UnityEditor;
-using UnityEngine;
 
 namespace UnityGenericPalette.Editor {
     /// <summary>
@@ -134,10 +133,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteGuid">PaletteGuid</param>
         /// <param name="paletteLocalFileId">PaletteLocalFileId</param>
         /// <returns>変更があった場合は true</returns>
-        private static bool ApplyPaletteIdentity(
-            SerializedObject serializedObject,
-            string paletteGuid,
-            long paletteLocalFileId) {
+        private static bool ApplyPaletteIdentity(SerializedObject serializedObject, string paletteGuid, long paletteLocalFileId) {
             var paletteGuidProperty = serializedObject.FindProperty(PaletteGuidPropertyName);
             var paletteLocalFileIdProperty = serializedObject.FindProperty(PaletteLocalFileIdPropertyName);
             if (paletteGuidProperty == null || paletteLocalFileIdProperty == null) {
@@ -164,10 +160,7 @@ namespace UnityGenericPalette.Editor {
         /// <param name="paletteGuid">取得できた PaletteGuid</param>
         /// <param name="paletteLocalFileId">取得できた PaletteLocalFileId</param>
         /// <returns>取得できた場合は true</returns>
-        private static bool TryGetPaletteIdentity(
-            PaletteAssetBase paletteAsset,
-            out string paletteGuid,
-            out long paletteLocalFileId) {
+        private static bool TryGetPaletteIdentity(PaletteAssetBase paletteAsset, out string paletteGuid, out long paletteLocalFileId) {
             paletteGuid = null;
             paletteLocalFileId = 0;
             return paletteAsset != null &&

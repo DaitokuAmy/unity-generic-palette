@@ -219,6 +219,7 @@ namespace App {
 - `PaletteEngine.SetLoader(IPaletteProfileLoader loader)`
 - `PaletteEngine.ChangeProfileAsync<TProfileAsset>(string profileId)`
 - `PaletteEngine.TryGetCurrentProfileId<TProfileAsset>(out string profileId)`
+- `PaletteEngine.TryGetCurrentValue<TPaletteAsset, TProfileAsset, TValue>(string entryId, out TValue value)`
 
 例:
 
@@ -244,6 +245,21 @@ public sealed class CurrentLocaleReporter : MonoBehaviour {
     private void Start() {
         if (PaletteEngine.TryGetCurrentProfileId<TextStylePaletteProfileAsset>(out var currentProfileId)) {
             Debug.Log(currentProfileId);
+        }
+    }
+}
+```
+
+現在の `Profile` から `EntryId` に対応する値を取得したい場合:
+
+```csharp
+using UnityEngine;
+using UnityGenericPalette;
+
+public sealed class CurrentColorReporter : MonoBehaviour {
+    private void Start() {
+        if (PaletteEngine.TryGetCurrentValue<ColorPaletteAsset, ColorPaletteProfileAsset, Color>("Main01", out var color)) {
+            Debug.Log(color);
         }
     }
 }

@@ -16,6 +16,13 @@ namespace UnityGenericPalette {
         public IReadOnlyList<PaletteAssetBase> PaletteAssets => _paletteAssets;
 
         /// <summary>
+        /// Palette 識別子キャッシュを無効化する
+        /// </summary>
+        public void InvalidatePaletteAssetIdentityCache() {
+            _paletteAssetIdentityCache = null;
+        }
+
+        /// <summary>
         /// 指定した Palette 識別子に対応する PaletteAsset を取得する
         /// </summary>
         /// <param name="paletteGuid">取得対象の PaletteGuid</param>
@@ -69,7 +76,7 @@ namespace UnityGenericPalette {
         /// デシリアライズ後のキャッシュを無効化する
         /// </summary>
         private void OnValidate() {
-            _paletteAssetIdentityCache = null;
+            InvalidatePaletteAssetIdentityCache();
         }
     }
 }
