@@ -151,6 +151,12 @@ Profile を作成したら `Profile Value` を編集し、必要なら `Default`
 - 必要なら `Dont Destroy On Load`
 - 必要なら `Included ProfileAssets`
 
+`PaletteEngine` の Inspector 表示例です。
+
+<p align="center">
+  <img src="docs/img/unity-generic-palette-engine-inspector.png" alt="PaletteEngine の Inspector 設定例" width="472">
+</p>
+
 `Included ProfileAssets` は、あらかじめ使う `ProfileAsset` を `PaletteEngine` に直接持たせておくための設定です。動的な Load / Unload が不要な場合は、生成した `ProfileAsset` をここへまとめて登録しておくのが一番シンプルです。
 
 この運用では、初期化後の `ChangeProfileAsync(...)` でも登録済み `ProfileAsset` がそのまま使われるため、別途 `Loader` を用意する必要はありません。
