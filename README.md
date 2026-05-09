@@ -10,7 +10,7 @@ UI テーマの切り替えだけでなく、言語差し替え、イベント�
 
 `PaletteAsset` で共通化したい設定項目を定義し、各 `Applier` に `EntryId` を指定してその値を参照します。結果として、同じ `EntryId` を参照している複数の UI や表示要素に対して、色や文字スタイルのような共通設定を一か所の定義でそろえられます。
 
-## Features
+## 特長
 
 - `Applier` に `EntryId` を指定するだけで、色や文字スタイルのような設定を共通化できる
 - 同じ `EntryId` を参照する複数の UI や表示要素を、一か所の定義でまとめて管理できる
@@ -19,21 +19,21 @@ UI テーマの切り替えだけでなく、言語差し替え、イベント�
 - 組み込みの `Color` / `TMP TextStyle` / `Legacy TextStyle` / `Gradient` パレット型をすぐ使い始められる
 - 独自の `PaletteAsset` / `Applier` / `Loader` を追加しやすく、プロジェクトに合わせて拡張しやすい
 
-## Flow
+## 基本の流れ
 
 1. `PaletteAsset` に `EntryId` を定義する
 2. `PaletteProfileAsset` に `Profile` ごとの実値を入れる
 3. `PaletteEngine` で現在の `Profile` を切り替える
 4. 各 `Applier` が対応する `EntryId` の値を受け取り、対象へ反映する
 
-## Package
+## パッケージ
 
 - Package name: `com.daitokuamy.unitygenericpalette`
 - Unity: `6000.0` 以降
 
-## Built-in Palette Types
+## 組み込みパレット型
 
-| Palette Type | Value Type | Built-in Applier |
+| パレット型 | 値の型 | 組み込み Applier |
 | --- | --- | --- |
 | `ColorPaletteAsset` | `UnityEngine.Color` | `GraphicColorPaletteApplier` |
 | `TextStylePaletteAsset` | `TextStylePaletteValue` | `TmpTextStylePaletteApplier` |
@@ -42,9 +42,9 @@ UI テーマの切り替えだけでなく、言語差し替え、イベント�
 
 `Gradient` はパレット化できますが、現時点では組み込み `Applier` は提供していません。
 
-## Installation
+## インストール
 
-### Install via Package Manager
+### Package Manager からインストール
 
 Unity の `Window > Package Manager` を開き、`Add package from git URL...` から次を指定します。
 
@@ -58,7 +58,7 @@ https://github.com/DaitokuAmy/unity-generic-palette.git?path=/Packages/com.daito
 https://github.com/DaitokuAmy/unity-generic-palette.git?path=/Packages/com.daitokuamy.unitygenericpalette#0.9.1
 ```
 
-### Install via manifest.json
+### manifest.json からインストール
 
 ```json
 {
@@ -68,20 +68,20 @@ https://github.com/DaitokuAmy/unity-generic-palette.git?path=/Packages/com.daito
 }
 ```
 
-## Quick Start
+## クイックスタート
 
-### 1. Open `PaletteEditorWindow` and create `PaletteAssetStorage`
+### 1. `PaletteEditorWindow` を開いて `PaletteAssetStorage` を作成する
 
 まず `PaletteEditorWindow` を開きます。ここが `PaletteAsset`、`Entry`、`PaletteProfileAsset` をまとめて編集する起点です。
 
 <p align="center">
-  <img src="docs/img/unity-generic-palette-open-window.png" alt="Palette Editor Window を開く" width="420">
+  <img src="docs/img/unity-generic-palette-open-window.png" alt="PaletteEditorWindow を開く" width="420">
 </p>
 
-初回は `PaletteAssetStorage` が未設定なので、Window 上部に `Create Storage` ボタンが表示されます。まずはここから作成するのが一番分かりやすい導線です。
+初回は `PaletteAssetStorage` が未設定なので、ウィンドウ上部に `Create Storage` ボタンが表示されます。まずはここから作成するのが一番分かりやすい導線です。
 
 <p align="center">
-  <img src="docs/img/unity-generic-palette-create-storage.png" alt="Palette Editor から Create Storage ボタンで PaletteAssetStorage を作成する" width="720">
+  <img src="docs/img/unity-generic-palette-create-storage.png" alt="Palette Editor の Create Storage ボタンから PaletteAssetStorage を作成する" width="720">
 </p>
 
 作成されるルートアセット:
@@ -90,7 +90,7 @@ https://github.com/DaitokuAmy/unity-generic-palette.git?path=/Packages/com.daito
 
 このアセットは利用する `PaletteAsset` 一覧を保持します。必要ならあとから Project Settings の `Project/Unity Generic Palette` でも同じアセットを確認、差し替えできます。
 
-### 2. Create palettes and profiles in `PaletteEditorWindow`
+### 2. `PaletteEditorWindow` で Palette と Profile を作成する
 
 `PaletteEditorWindow` から次を行います。
 
@@ -115,7 +115,7 @@ https://github.com/DaitokuAmy/unity-generic-palette.git?path=/Packages/com.daito
 `Entry` を選ぶと Inspector で `EntryId`、表示名、説明を編集できます。README やチーム内運用で意味が伝わりやすいように、ここで最低限の説明を入れておくと便利です。
 
 <p align="center">
-  <img src="docs/img/unity-generic-palette-input-entry-inspector.png" alt="Entry Inspector で EntryId や説明を編集する" width="420">
+  <img src="docs/img/unity-generic-palette-input-entry-inspector.png" alt="Entry の Inspector で EntryId や説明を編集する" width="420">
 </p>
 
 続いて `PaletteProfileAsset` を追加します。たとえば `Default`、`Light`、`Green` のように、切り替え単位ごとに Profile を分けます。
@@ -136,13 +136,13 @@ Profile を作成したら `Profile Value` を編集し、必要なら `Default`
   <img src="docs/img/unity-generic-palette-copy-from-value.png" alt="既存 Profile の値をコピーして別 Profile を編集する" width="420">
 </p>
 
-重要な Editor 仕様:
+重要なエディター仕様:
 
-- Profile リストを選択しただけでは preview は切り替わりません
-- Profile Popup を選択しただけでも preview は切り替わりません
-- `Default` を設定したときだけ preview 用 current profile が更新されます
+- Profile リストを選択しただけではプレビューは切り替わりません
+- Profile ポップアップを選択しただけでもプレビューは切り替わりません
+- `Default` を設定したときだけ、プレビュー用の現在の Profile が更新されます
 
-### 3. Place `PaletteEngine` in the scene
+### 3. シーンに `PaletteEngine` を配置する
 
 シーンに `PaletteEngine` を 1 つ配置し、次を設定します。
 
@@ -157,7 +157,7 @@ Profile を作成したら `Profile Value` を編集し、必要なら `Default`
 
 `Included ProfileAssets` に入れた Profile は `Loader` より優先されます。つまり、一部の Profile だけは常駐させたい、残りだけを動的ロードしたい、という混在運用もできます。
 
-### 4. Initialize at runtime
+### 4. ランタイムで初期化する
 
 最小構成では、`Start` などから `PaletteEngine.InitializeAsync()` を呼びます。動的ロードを使う構成では、`Loader` を引数に渡して初期化します。
 
@@ -185,7 +185,7 @@ namespace App {
 
 `Loader` を使う設計なのに、引数なしの `InitializeAsync()` を先に呼ぶと、後続の Profile 切り替えで必要なロード処理を行えません。なお、`Included ProfileAssets` だけで完結する構成なら、引数なしの `InitializeAsync()` でも動作します。
 
-### 5. Add appliers
+### 5. Applier を追加する
 
 対象コンポーネントに組み込み `Applier` を追加し、`EntryId` を設定します。
 
@@ -210,7 +210,7 @@ namespace App {
 
 `LegacyTextStylePaletteApplier` も同じ考え方で使えます。対象コンポーネントに `Applier` を追加し、監視したい `EntryId` を指定してください。
 
-## Runtime API
+## ランタイム API
 
 主な API は次のとおりです。
 
@@ -249,7 +249,7 @@ public sealed class CurrentLocaleReporter : MonoBehaviour {
 }
 ```
 
-## Addressables Integration
+## Addressables 連携
 
 Addressables を使う場合は、`GuidBaseAddressablesLoader` を利用できます。
 
@@ -286,9 +286,9 @@ namespace App {
 
 `GuidBaseAddressablesLoader` は `PaletteAssetBase` にシリアライズされた `ProfileId -> GUID` 対応表を使って `Addressables.LoadAssetAsync<TProfileAsset>(guid)` を呼びます。
 
-## Loader and GUID Synchronization
+## Loader と GUID の自動同期
 
-Editor は `PaletteProfileAsset` の作成・リネーム・削除・Project 変更時に `ProfileId -> GUID` 対応表を自動同期します。
+エディターは `PaletteProfileAsset` の作成・リネーム・削除・Project 変更時に `ProfileId -> GUID` 対応表を自動同期します。
 
 同期対象:
 
@@ -300,7 +300,7 @@ Editor は `PaletteProfileAsset` の作成・リネーム・削除・Project 変
 
 この対応表は、ランタイムが `AssetDatabase` なしで Loader に GUID を渡すために使われます。
 
-## Extending with Custom Palettes
+## 独自パレットへの拡張
 
 独自パレットを追加するときは、次の 3 つをそろえると流れが分かりやすくなります。
 
@@ -308,13 +308,13 @@ Editor は `PaletteProfileAsset` の作成・リネーム・削除・Project 変
 2. `PaletteAsset` / `PaletteProfileAsset` を作る
 3. 値を反映する `Applier` を作る
 
-### 1. Decide the value type
+### 1. 値型を決める
 
 まず「Profile ごとに何を切り替えたいか」を値型として決めます。`Color` や `float` のような単純な型でもよいですし、複数の値をまとめたい場合は `[System.Serializable]` な独自 struct でも構いません。
 
 たとえば `Image.sprite` を差し替えたいなら、値型は `Sprite` です。
 
-### 2. Create `PaletteAsset` and `PaletteProfileAsset`
+### 2. `PaletteAsset` と `PaletteProfileAsset` を作成する
 
 `PaletteAsset` は `EntryId` の一覧を持つ定義アセット、`PaletteProfileAsset` は各 `EntryId` に対応する実値を持つアセットです。`PaletteAsset` 側には、対応する Profile 型を示す `[PaletteProfileAsset(...)]` 属性を付けます。
 
@@ -346,7 +346,7 @@ namespace App.Palette {
 
 これだけで、`PaletteEditorWindow` から `SpritePaletteAsset` を追加し、`Entry` や `Profile` を編集できるようになります。
 
-### 3. Create an `Applier`
+### 3. `Applier` を作成する
 
 ランタイムで値を実際のコンポーネントへ反映するには、`PaletteApplierBase<TPaletteAsset, TPaletteProfileAsset, TValue>` を継承した `Applier` を作ります。やることは基本的に `ApplyValue` の実装だけです。
 
@@ -394,7 +394,7 @@ namespace App.Palette {
 
 `PaletteApplierBase` は現在の Profile 変更を購読し、設定された `EntryId` に対して `TryGetValueById` で値を取り出してくれます。独自 `Applier` 側では、受け取った値をどのコンポーネントへどう反映するかだけ考えれば十分です。
 
-### 4. Use it in the editor
+### 4. エディターで使う
 
 実装ができたら、使い方は組み込みパレットとほぼ同じです。
 
@@ -404,7 +404,7 @@ namespace App.Palette {
 4. Profile ごとに値を設定する
 5. 対象 GameObject に独自 `Applier` を追加して `EntryId` を指定する
 
-### 5. When you may need extra editor code
+### 5. 追加のエディター実装が必要になる場合
 
 単純な `Color`、`float`、`Sprite`、`Gradient` のように Unity がそのまま表示できる型なら、上の 3 ステップだけで始められることが多いです。
 
@@ -414,7 +414,7 @@ namespace App.Palette {
 - ランタイムで独自の取得元から Profile を読みたい場合: 独自 `Loader`
 - 1 つの値を複数コンポーネントへまとめて適用したい場合: 専用 `Applier`
 
-### 6. Create a custom `Loader`
+### 6. 独自 `Loader` を作成する
 
 `ProfileAsset` を Addressables 以外の取得元から読みたい場合は、`IPaletteProfileLoader` を実装します。たとえば `Resources/PaletteProfiles/{profileId}` という配置ルールでロードするなら、次のような最小実装にできます。
 
@@ -488,27 +488,27 @@ namespace App {
 
 `PaletteEngine.ChangeProfileAsync<TProfileAsset>(profileId)` が呼ばれると、未ロードの Profile はこの `Loader` 経由で取得され、差し替え前に `Loader` 管理下の旧 Profile があれば `Unload` も呼ばれます。
 
-## Sample
+## サンプル
 
 サンプルアセットは次にあります。
 
-- Scene: `Assets/Sample/Scenes/SampleScene.unity`
-- Script: `Assets/Sample/Scripts/Sample.cs`
-- Palette assets: `Assets/Sample/UnityGenericPalette`
+- シーン: `Assets/Sample/Scenes/SampleScene.unity`
+- スクリプト: `Assets/Sample/Scripts/Sample.cs`
+- パレットアセット: `Assets/Sample/UnityGenericPalette`
 
 サンプルでは `PaletteEngine.InitializeAsync(new GuidBaseAddressablesLoader())` で初期化し、Profile を切り替えたときに複数の UI 要素へ変更が連動する様子を確認できます。
 
 <p align="center">
-  <img src="docs/img/unity-generic-palette-sample-scene-image.gif" alt="SampleScene で Profile を切り替えたときに複数の UI 要素が同時に変わる様子" width="360">
+  <img src="docs/img/unity-generic-palette-sample-scene-image.gif" alt="サンプルシーンで Profile を切り替えたときに複数の UI 要素が同時に変わる様子" width="360">
 </p>
 
 <p align="center">
-  <img src="docs/img/unity-generic-palette-sample-scene.png" alt="SampleScene と Palette Editor を並べたサンプル構成の全体像" width="860">
+  <img src="docs/img/unity-generic-palette-sample-scene.png" alt="サンプルシーンと Palette Editor を並べたサンプル構成の全体像" width="860">
 </p>
 
-この画面を見ると、README の Quick Start とサンプル同梱アセットの対応を一度に追えます。`PaletteEditor` で `Profile` を切り替えながら、Game View 側で色や文字スタイルがどう変わるかを確認できます。
+この画面を見ると、README のクイックスタートとサンプル同梱アセットの対応を一度に追えます。`PaletteEditor` で `Profile` を切り替えながら、Game View 側で色や文字スタイルがどう変わるかを確認できます。
 
-## Repository Layout
+## リポジトリ構成
 
 ```text
 Packages/com.daitokuamy.unitygenericpalette/
@@ -525,12 +525,12 @@ docs/specs/
 - `docs/specs`
   - 実装寄りの仕様整理ドキュメント
 
-## Limitations
+## 制限事項
 
-- `Gradient` 用の組み込み `Applier` はまだありません
+- `Gradient` 用の組み込み `Applier` はデフォルトではありません
 - Addressables Group の自動構成は行いません
 - `Profile` の表示名や説明を別定義で持つ仕組みはまだありません
 
-## License
+## ライセンス
 
 MIT License
