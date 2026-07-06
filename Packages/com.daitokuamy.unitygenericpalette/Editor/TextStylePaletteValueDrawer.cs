@@ -361,7 +361,7 @@ namespace UnityGenericPalette.Editor {
                 }
 
                 var candidateTexture = candidateMaterial.GetTexture(MainTexShaderPropertyId);
-                if (candidateTexture == null || candidateTexture.GetInstanceID() != baseTexture.GetInstanceID()) {
+                if (candidateTexture == null || !HasSameObjectId(candidateTexture, baseTexture)) {
                     continue;
                 }
 
@@ -382,6 +382,20 @@ namespace UnityGenericPalette.Editor {
             }
 
             materialPresets.Add(material);
+        }
+
+        /// <summary>
+        /// Unity Object の一時識別子が一致するか判定する
+        /// </summary>
+        /// <param name="source">比較元 Object</param>
+        /// <param name="target">比較先 Object</param>
+        /// <returns>一致する場合は true</returns>
+        private static bool HasSameObjectId(UnityEngine.Object source, UnityEngine.Object target) {
+#if UNITY_6000_4_OR_NEWER
+            return source.GetEntityId().Equals(target.GetEntityId());
+#else
+            return source.GetInstanceID() == target.GetInstanceID();
+#endif
         }
 
         /// <summary>

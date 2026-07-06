@@ -5,6 +5,12 @@ using UnityEditorInternal;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
+#if UNITY_6000_4_OR_NEWER
+using PaletteObjectId = UnityEngine.EntityId;
+#else
+using PaletteObjectId = System.Int32;
+#endif
+
 namespace UnityGenericPalette.Editor {
     /// <summary>
     /// PaletteEditorWindow の Palette タブ処理
@@ -749,9 +755,9 @@ namespace UnityGenericPalette.Editor {
 
             var currentStage = StageUtility.GetCurrentStageHandle();
             var matchedGameObjects = new List<GameObject>();
-            var matchedInstanceIds = new HashSet<int>();
+            var matchedObjectIds = new HashSet<PaletteObjectId>();
             for (var i = 0; i < applierTypes.Count; i++) {
-                CollectGameObjectsUsingEntry(applierTypes[i], paletteEntry.EntryId, currentStage, matchedGameObjects, matchedInstanceIds);
+                CollectGameObjectsUsingEntry(applierTypes[i], paletteEntry.EntryId, currentStage, matchedGameObjects, matchedObjectIds);
             }
 
             if (matchedGameObjects.Count == 0) {
@@ -870,8 +876,8 @@ namespace UnityGenericPalette.Editor {
         /// <param name="entryId">対象 EntryId</param>
         /// <param name="currentStage">現在のステージ</param>
         /// <param name="matchedGameObjects">収集先リスト</param>
-        /// <param name="matchedInstanceIds">重複除外用の instanceId 集合</param>
-        private void CollectGameObjectsUsingEntry(Type applierType, string entryId, StageHandle currentStage, List<GameObject> matchedGameObjects, HashSet<int> matchedInstanceIds) {
+        /// <param name="matchedObjectIds">重複除外用の objectId 集合</param>
+        private void CollectGameObjectsUsingEntry(Type applierType, string entryId, StageHandle currentStage, List<GameObject> matchedGameObjects, HashSet<PaletteObjectId> matchedObjectIds) {
             var applierObjects = Resources.FindObjectsOfTypeAll(applierType);
             for (var i = 0; i < applierObjects.Length; i++) {
                 if (applierObjects[i] is not Component applierComponent) {
@@ -889,12 +895,25 @@ namespace UnityGenericPalette.Editor {
                     continue;
                 }
 
-                if (!matchedInstanceIds.Add(gameObject.GetInstanceID())) {
+                if (!matchedObjectIds.Add(GetObjectId(gameObject))) {
                     continue;
                 }
 
                 matchedGameObjects.Add(gameObject);
             }
+        }
+
+        /// <summary>
+        /// Unity Object の一時識別子を取得する
+        /// </summary>
+        /// <param name="target">対象 Object</param>
+        /// <returns>Unity バージョンに対応した一時識別子</returns>
+        private static PaletteObjectId GetObjectId(UnityEngine.Object target) {
+#if UNITY_6000_4_OR_NEWER
+            return target.GetEntityId();
+#else
+            return target.GetInstanceID();
+#endif
         }
 
         /// <summary>
