@@ -11,6 +11,7 @@ namespace UnityGenericPalette.Editor {
     /// </summary>
     public sealed partial class PaletteEditorWindow : EditorWindow {
         private const float InspectorWidth = 320f;
+        private const float InspectorMinWidth = 240f;
         private const float HeaderLabelWidth = 52f;
         private const float HeaderPopupWidth = 240f;
         private const float HeaderButtonWidth = 90f;
@@ -129,7 +130,7 @@ namespace UnityGenericPalette.Editor {
         private void BuildPaletteTab() {
             _headerContainer.Add(CreateToolbarContainer(DrawPaletteHeaderGui));
 
-            var splitView = new TwoPaneSplitView(0, position.width - InspectorWidth - 32f, TwoPaneSplitViewOrientation.Horizontal);
+            var splitView = new TwoPaneSplitView(1, InspectorWidth, TwoPaneSplitViewOrientation.Horizontal);
             splitView.style.flexGrow = 1f;
             splitView.Add(CreatePaletteBody());
             splitView.Add(CreatePaletteInspector());
@@ -202,6 +203,7 @@ namespace UnityGenericPalette.Editor {
         private ScrollView CreateInspectorScrollView() {
             var scrollView = new ScrollView(ScrollViewMode.Vertical);
             scrollView.style.width = InspectorWidth;
+            scrollView.style.minWidth = InspectorMinWidth;
             scrollView.style.flexShrink = 0f;
             scrollView.style.flexGrow = 0f;
             return scrollView;
